@@ -60,6 +60,9 @@
 
   <ItemGroup Label="Transitive security pins � SSH.NET pulled transitively by Testcontainers; 2025.1.0 carries GHSA-mggc-4xg6-vcxf / GHSA-q939-rpr3-3284 (NU1903). Pin up to clear.">
     <PackageVersion Include="SSH.NET" Version="2026.0.0" />
+    <!-- Transitive pin: WebPush 1.0.12 asks for Newtonsoft.Json 10.0.3 (GHSA-5crp-9r3c-p9vr). Microsoft.NET.Test.Sdk
+         17.x used to lift it to 13 in the test project; 18.x no longer references Newtonsoft. -->
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
 </Project>
