@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Activity, FolderTree, GitBranch, LogOut } from 'lucide-react';
 import LoginPage from '@/pages/login';
 import SetupPage from '@/pages/setup';
