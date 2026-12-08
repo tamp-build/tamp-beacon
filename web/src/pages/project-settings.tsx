@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, Copy, KeyRound, ShieldOff, Trash, UserPlus } from 'lucide-react';
 import { api, ApiError, type MintedToken } from '@/lib/api';

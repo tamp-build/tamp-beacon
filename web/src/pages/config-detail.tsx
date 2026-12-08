@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { api, type BuildSummary } from '@/lib/api';
 import { formatCpuMs, formatNs, formatUnix } from '@/lib/format';
