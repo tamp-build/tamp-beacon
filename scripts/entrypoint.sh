@@ -20,6 +20,20 @@ PG_DB="${POSTGRES_DB:-beacon}"
 PGDATA="${PGDATA:-/var/lib/tamp-beacon/postgres}"
 SOCKET_DIR="${BEACON_SOCKET_DIR:-/var/lib/tamp-beacon}"
 
+# Neither process runs as root. The container starts as root only so it can own the state volume;
+# Postgres drops to its own user below, and Tamp.Beacon is exec'd as that same user (uid 70). When the
+# container is already started non-root (runAsUser), there is nothing to drop and nothing to chown.
+if [ "$(id -u)" = "0" ]; then
+    AS_SERVICE_USER=(su-exec postgres)
+else
+    AS_SERVICE_USER=()
+fi
+
+own_state_dir() {
+    mkdir -p "$SOCKET_DIR"
+    [ "$(id -u)" = "0" ] && chown -R postgres:postgres "$SOCKET_DIR" || true
+}
+
 start_bundled_pg() {
     mkdir -p "$PGDATA" "$SOCKET_DIR"
     chown -R postgres:postgres "$PGDATA" "$SOCKET_DIR" || true
@@ -75,10 +89,11 @@ if [ -z "${BEACON_DB_CONNECTION_STRING:-}" ]; then
     export BEACON_DB_CONNECTION_STRING="Host=$SOCKET_DIR;Username=$PG_USER;Database=$PG_DB"
 else
     echo "[entrypoint] external Postgres mode (BEACON_DB_CONNECTION_STRING is set); bundled instance suppressed"
+    own_state_dir   # the bundled path owns it in start_bundled_pg
 fi
 
-echo "[entrypoint] starting Tamp.Beacon"
-/app/Tamp.Beacon &
+echo "[entrypoint] starting Tamp.Beacon${AS_SERVICE_USER[1]:+ as ${AS_SERVICE_USER[1]}}"
+"${AS_SERVICE_USER[@]}" /app/Tamp.Beacon &
 BEACON_PID=$!
 
 wait -n "$BEACON_PID" ${PG_PID:+"$PG_PID"}

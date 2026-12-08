@@ -119,7 +119,7 @@ jobs:
       - name: Yarn build SPA
         working-directory: web
         run: |
-          yarn install --immutable
+          yarn install --immutable --mode=skip-build
           yarn build
 
       - name: Copy SPA into wwwroot
