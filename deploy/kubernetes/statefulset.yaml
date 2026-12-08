@@ -40,6 +40,8 @@ spec:
       # BEACON_DB_CONNECTION_STRING, the fsGroup is still harmless.
       securityContext:
         fsGroup: 70
+      # Beacon never talks to the Kubernetes API, so it gets no service-account token.
+      automountServiceAccountToken: false
       containers:
         - name: beacon
           image: ghcr.io/tamp-build/tamp-beacon:0.1.0
@@ -78,9 +80,12 @@ spec:
             requests:
               cpu: "100m"
               memory: "256Mi"
+              ephemeral-storage: "256Mi"
             limits:
               cpu: "1000m"
               memory: "1Gi"
+              # State lives on the PVC; the container's own disk is only logs and temp files.
+              ephemeral-storage: "1Gi"
   volumeClaimTemplates:
     - metadata:
         name: data

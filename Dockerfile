@@ -17,8 +17,11 @@
 FROM postgres:17-alpine AS final
 
 # Runtime deps for the self-contained .NET binary on Alpine.
+# su-exec: the entrypoint starts as root only to own the state volume, then execs Tamp.Beacon as the
+# postgres user (uid 70), so neither process runs as root.
 RUN apk add --no-cache \
     tini \
+    su-exec \
     icu-libs \
     libstdc++ \
     bash \

@@ -26,7 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     # Only fire if the upstream CI run actually succeeded — workflow_run
     # also fires on cancelled/failed conclusions.
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    # ...and only for a push to this repository's main. workflow_run's `branches:` filter matches the head
+    # branch NAME, so without this a fork PR from a branch called `main` would be built with packages: write.
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_repository.full_name == github.repository }}
 
     steps:
       - name: Checkout the commit CI passed on
@@ -64,7 +69,7 @@ jobs:
       - name: Yarn build SPA
         working-directory: web
         run: |
-          yarn install --immutable
+          yarn install --immutable --mode=skip-build
           yarn build
 
       - name: Copy SPA into wwwroot
