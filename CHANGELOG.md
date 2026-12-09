@@ -8,6 +8,26 @@ Pre-1.0 versions may break public API freely between minor versions; the `0.x` l
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08 - non-root image, react-router 7, and a clean SPA lockfile
+
+### Security
+
+- **Tamp.Beacon no longer runs as root in the image** (code-scanning #16, `docker:S6471`). The entrypoint still starts as root so it can take ownership of the state volume, then `exec`s Tamp.Beacon as `postgres` (uid 70) through `su-exec` — the user the embedded Postgres already ran as. Only tini and the entrypoint shell remain root. A container started non-root (`runAsUser`) skips both the drop and the chown. Existing volumes written by 0.2.0 are already owned by uid 70, so upgrading needs no migration. SIGTERM still reaches Tamp.Beacon directly, because `su-exec` execs rather than wraps.
+
+- **The SPA's vulnerable dependencies are patched** ([#8](https://github.com/tamp-build/tamp-beacon/issues/8)). `react-router-dom` 6 is replaced by `react-router` 7.18, which fixes the open redirect leading to XSS (GHSA-jjmj-jmhj-qwj2, GHSA-2j2x-hqr9-3h42) that shipped to the browser, plus a ReDoS in `matchPath` and three moderates fixed only in v7. `vite` 5 → 6.4 (with a fixed `esbuild`), and `tar` is resolved to 8.1 — it is only in the lockfile through the `node-gyp` Yarn adds for macOS-only `fsevents`, and no `node-gyp` release allows the fixed major yet. `web/yarn.lock` goes from 1 critical / 33 high / 27 moderate / 6 low to zero.
+
+- **Dependency lifecycle scripts are off** for the SPA: `enableScripts: false` in `web/.yarnrc.yml`, and `--mode=skip-build` in CI.
+
+- **The `main-push` image workflow can't be triggered by a fork** (code-scanning #9). Its `workflow_run` trigger filtered on the head branch *name*, so a fork PR from a branch called `main` would have been built and pushed as `:main`; the job now also requires a `push` event from this repository.
+
+- **The Kubernetes manifest is tightened**: `automountServiceAccountToken: false`, since Beacon never calls the Kubernetes API, and an `ephemeral-storage` request/limit (256Mi / 1Gi); state lives on the PVC.
+
+- GitHub Actions are pinned to commit SHAs.
+
+### Changed
+
+- **`Tamp.*` pinned to 1.21.1** (was 1.21.0), along with the current test stack and SourceLink. `Newtonsoft.Json` is pinned to 13.0.4 transitively: `WebPush` 1.0.12 asks for 10.0.3 (GHSA-5crp-9r3c-p9vr), which the test SDK used to lift and no longer does.
+
 ## [0.2.0] - 2026-11-20 - .NET 8 and .NET 9 dropped from CI; Tamp 1.21.0
 
 ### Added
