@@ -1,5 +1,7 @@
 # tamp-beacon
 
+> **Retired (2026-12-09).** tamp-beacon is no longer maintained and this repository is archived. Build status and build statistics are moving into [tamp-findings](https://github.com/tamp-build/tamp-findings), which already records each build's security and quality evidence. Tamp's ADR-0018 telemetry is plain OpenTelemetry, so any OTLP backend (for example [tamp-observer](https://github.com/tamp-build/tamp-observer)) can still receive it. The published images (last release `0.3.0`) stay on ghcr.io but will receive no further updates.
+
 **A self-hosted, single-image OpenTelemetry receiver and dashboard for [Tamp](https://github.com/tamp-build/tamp) builds.**
 
 Tamp builds emit a pinned diagnostics contract (ADR 0018) — three `ActivitySource`s and one `Meter`, with ~80 stable tag keys covering build / target / command spans plus host and CI facets. `tamp-beacon` receives exactly that contract and gives you a queryable history, a browser dashboard, and Web Push notifications on build failure. **One container, bundled Postgres, backed up by a single PVC snapshot.**
